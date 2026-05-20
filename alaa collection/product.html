@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تفاصيل المنتج | Alaa Collection</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .single-button { margin-top: 20px; }
+        .single-button button { width: 100%; padding: 12px; border-radius: 50px; font-size: 1rem; cursor: pointer; font-weight: bold; border: none; transition: 0.3s; }
+        .buy-btn-page { background: #28a745; color: white; }
+        .buy-btn-page:hover { background: #218838; transform: scale(1.02); }
+        .reserve-btn-page { background: #ffc107; color: #333; }
+        .reserve-btn-page:hover { background: #e0a800; transform: scale(1.02); }
+        .action-message { background: #e8f4fd; border-right: 4px solid #2196F3; padding: 12px; border-radius: 10px; margin-bottom: 20px; font-size: 0.9rem; }
+        .hidden-field { display: none; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>✨ Alaa Collection ✨</h1>
+    <p>أزياء تقليدية نسائية أصيلة</p>
+</header>
+
+<nav>
+    <a href="index.html">الرئيسية</a>
+    <a href="#">المجموعات</a>
+    <a href="#">عن العلامة</a>
+    <a href="#">اتصل بنا</a>
+</nav>
+
+<div class="product-detail-container">
+    <div class="product-detail">
+        
+        <div class="product-media-section">
+            <div class="video-container">
+                <video id="productVideo" class="product-video" controls>
+                    <source src="" type="video/mp4">
+                </video>
+            </div>
+            <div class="media-tabs">
+                <button class="media-tab active" onclick="showVideo()">▶️ فيديو المنتج</button>
+                <button class="media-tab" onclick="showImageGallery()">📸 معرض الصور</button>
+            </div>
+            <div class="image-gallery" id="imageGallery" style="display: none;">
+                <img src="" id="mainImage" class="gallery-main-image">
+                <div class="thumbnail-container" id="thumbnailContainer"></div>
+            </div>
+        </div>
+        
+        <div class="product-info-section">
+            <h2 id="productName"></h2>
+            <p class="product-price-detail" id="productPrice"></p>
+            <div class="stock-status" id="stockStatus"></div>
+            <div id="actionMessage" class="action-message"></div>
+            
+            <h3>📋 نموذج الطلب</h3>
+            <form id="orderForm">
+                <input type="hidden" id="productIdHidden">
+                <input type="hidden" id="productNameHidden">
+                <input type="hidden" id="productPriceHidden">
+                
+                <div class="form-row">
+                    <div class="form-group"><label>الاسم *</label><input type="text" id="firstName" required></div>
+                    <div class="form-group"><label>اللقب *</label><input type="text" id="lastName" required></div>
+                </div>
+                <div class="form-group"><label>رقم الهاتف *</label><input type="tel" id="phone" required></div>
+                <div class="form-row">
+                    <div class="form-group"><label>الولاية *</label><select id="state" required><option value="">-- اختر --</option></select></div>
+                    <div class="form-group"><label>البلدية *</label><input type="text" id="city" required></div>
+                </div>
+                <div class="form-group"><label>العنوان الكامل *</label><textarea id="address" rows="2" required></textarea></div>
+                
+                <h4>📏 المقاسات (سم)</h4>
+                <div class="form-row">
+                    <div class="form-group"><label>الطول *</label><input type="number" id="length" placeholder="سم" required></div>
+                    <div class="form-group"><label>الصدر *</label><input type="number" id="chest" placeholder="سم" required></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>الخصر *</label><input type="number" id="waist" placeholder="سم" required></div>
+                    <div class="form-group"><label>الورك *</label><input type="number" id="hip" placeholder="سم" required></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>عرض الكتفين *</label><input type="number" id="shoulderWidth" placeholder="سم" required></div>
+                    <div class="form-group"><label>محيط الذراع *</label><input type="number" id="armCircumference" placeholder="سم" required></div>
+                </div>
+                <div class="form-group"><label>ملاحظات</label><textarea id="notes" rows="2"></textarea></div>
+                
+                <!-- حقل التاريخ - يظهر فقط في الحجز -->
+                <div class="form-group" id="dateFieldContainer">
+                    <label>📅 تاريخ الاستلام المفضل *</label>
+                    <input type="date" id="deliveryDate">
+                    <small style="color: #666; display: block; margin-top: 5px;">اختر التاريخ المناسب لاستلام المنتج</small>
+                </div>
+                
+                <div class="single-button" id="buttonContainer"></div>
+            </form>
+        </div>
+        
+    </div>
+</div>
+
+<footer>© 2025 Alaa Collection</footer>
+
+<script src="products-data.js"></script>
+<script>
+    // الحصول على المعاملات من الرابط
+    const urlParams = new URLSearchParams(window.location.search);
+    let productId = parseInt(urlParams.get('id'));
+    let selectedAction = urlParams.get('action'); // 'buy' or 'reserve'
+    
+    if (!productId || !getProductById(productId)) productId = 1;
+    const product = getProductById(productId);
+
+    // تعيين البيانات الأساسية
+    document.title = product.name + ' | Alaa Collection';
+    document.getElementById('productName').textContent = product.name;
+    document.getElementById('productPrice').textContent = product.price + ' دج';
+    document.getElementById('productNameHidden').value = product.name;
+    document.getElementById('productPriceHidden').value = product.price;
+    document.getElementById('productIdHidden').value = productId;
+
+    // تعيين الفيديو والصور
+    document.querySelector('#productVideo source').src = product.videoUrl;
+    document.getElementById('productVideo').load();
+    document.getElementById('mainImage').src = product.mainImage;
+
+    const thumbContainer = document.getElementById('thumbnailContainer');
+    product.images.forEach((img, i) => {
+        const thumb = document.createElement('img');
+        thumb.src = img;
+        thumb.className = 'thumbnail';
+        if (i === 0) thumb.classList.add('active');
+        thumb.onclick = () => {
+            document.getElementById('mainImage').src = img;
+            document.querySelectorAll('.thumbnail').forEach(t => t.classList.remove('active'));
+            thumb.classList.add('active');
+        };
+        thumbContainer.appendChild(thumb);
+    });
+
+    // قائمة الولايات (69 ولاية)
+    const states = ["أدرار","الشلف","الأغواط","أم البواقي","باتنة","بجاية","بسكرة","بشار","البليدة","البويرة","تمنراست","تبسة","تلمسان","تيارت","تيزي وزو","الجزائر","الجلفة","جيجل","سطيف","سعيدة","سكيكدة","سيدي بلعباس","عنابة","قالمة","قسنطينة","المدية","مستغانم","المسيلة","معسكر","ورقلة","وهران","البيض","إليزي","برج بوعريريج","بومرداس","الطارف","تندوف","تيسمسيلت","الوادي","خنشلة","سوق أهراس","تيبازة","ميلة","عين الدفلى","النعامة","عين تموشنت","غرداية","غليزان","تيميمون","برج باجي مختار","أولاد جلال","بني عباس","عين صالح","عين قزام","تقرت","جانت","المغير","المنيعة","آفلو","بريكة","قصر الشلالة","مسعد","عين وسارة","بوسعادة","الأبيض سيدي الشيخ","القنطرة","بئر العاتر","قصر البخاري","العريشة"];
+    const stateSelect = document.getElementById('state');
+    states.forEach(s => { let o = document.createElement('option'); o.value = s; o.textContent = s; stateSelect.appendChild(o); });
+
+    // إدارة المخزون
+    function getStock() { 
+        const saved = localStorage.getItem(`stock_${productId}`); 
+        return saved !== null ? parseInt(saved) : product.defaultStock; 
+    }
+    
+    function updateStockDisplay() {
+        const stock = getStock();
+        const div = document.getElementById('stockStatus');
+        if (stock > 0) {
+            div.innerHTML = `<div class="stock-available">📦 القطع المتوفرة: ${stock}</div>`;
+        } else {
+            div.innerHTML = `<div class="stock-out">❌ غير متوفر حالياً - يمكنك الحجز فقط</div>`;
+        }
+    }
+
+    // إظهار أو إخفاء حقل التاريخ
+    function toggleDateField(show) {
+        const container = document.getElementById('dateFieldContainer');
+        const dateInput = document.getElementById('deliveryDate');
+        if (show) {
+            container.classList.remove('hidden-field');
+            dateInput.required = true;
+        } else {
+            container.classList.add('hidden-field');
+            dateInput.required = false;
+            dateInput.value = '';
+        }
+    }
+
+    // تعيين أقل تاريخ ممكن (غداً)
+    function setMinDate() { 
+        const t = new Date(); 
+        t.setDate(t.getDate() + 1); 
+        const dateInput = document.getElementById('deliveryDate');
+        if (dateInput) {
+            dateInput.min = t.toISOString().split('T')[0];
+        }
+    }
+
+    // إنشاء الزر المناسب حسب الإجراء المختار
+    function createButton() {
+        const container = document.getElementById('buttonContainer');
+        const stock = getStock();
+        
+        // إذا كان الإجراء "شراء" والمخزون متوفر → زر شراء فقط (بدون تاريخ)
+        if (selectedAction === 'buy' && stock > 0) {
+            container.innerHTML = `<button class="buy-btn-page" id="actionBtn">💰 شراء مباشر</button>`;
+            document.getElementById('actionBtn').onclick = () => submitOrder('buy');
+            document.getElementById('actionMessage').innerHTML = '🟢 *شراء مباشر*: سيتم خصم القطعة من المخزون فور تأكيد الطلب.';
+            toggleDateField(false);
+        } 
+        // إذا كان الإجراء "حجز" أو المخزون غير متوفر → زر حجز فقط (مع تاريخ)
+        else {
+            container.innerHTML = `<button class="reserve-btn-page" id="actionBtn">📅 حجز</button>`;
+            document.getElementById('actionBtn').onclick = () => submitOrder('reserve');
+            document.getElementById('actionMessage').innerHTML = '🟡 *حجز*: لن يتم خصم القطعة من المخزون. سيتم التواصل معك لتأكيد الحجز.';
+            toggleDateField(true);
+            setMinDate();
+        }
+    }
+
+    // إرسال الطلب
+    async function submitOrder(type) {
+        const required = ['firstName', 'lastName', 'phone', 'state', 'city', 'address'];
+        
+        // إذا كان حجز، أضف التاريخ إلى الحقول المطلوبة
+        if (type === 'reserve') {
+            required.push('deliveryDate');
+        }
+        
+        for (let f of required) {
+            if (!document.getElementById(f).value) {
+                alert('⚠️ الرجاء تعبئة جميع الحقول المطلوبة');
+                return;
+            }
+        }
+        
+        let stock = getStock();
+        let processType, msg;
+        let deliveryDateValue = '';
+        
+        if (type === 'buy') {
+            if (stock <= 0) {
+                alert('⚠️ هذا المنتج غير متوفر للشراء المباشر حالياً');
+                return;
+            }
+            processType = "💰 شراء مباشر";
+            stock--;
+            localStorage.setItem(`stock_${productId}`, stock);
+            updateStockDisplay();
+            msg = `✅ تم تأكيد طلب الشراء!\n📦 القطع المتبقية: ${stock}`;
+        } else {
+            processType = "📅 حجز";
+            deliveryDateValue = document.getElementById('deliveryDate').value;
+            msg = `✅ تم تأكيد حجزك!\n📅 تاريخ الاستلام: ${deliveryDateValue}\n📋 سيتم التواصل معك قريباً لتأكيد الحجز.`;
+        }
+        
+        const data = {
+            productName: product.name,
+            productPrice: product.price,
+            firstName: document.getElementById('firstName').value,
+            lastName: document.getElementById('lastName').value,
+            phone: document.getElementById('phone').value,
+            state: document.getElementById('state').value,
+            city: document.getElementById('city').value,
+            address: document.getElementById('address').value,
+            length: document.getElementById('length').value,
+            chest: document.getElementById('chest').value,
+            waist: document.getElementById('waist').value,
+            hip: document.getElementById('hip').value,
+            shoulderWidth: document.getElementById('shoulderWidth').value,
+            armCircumference: document.getElementById('armCircumference').value,
+            notes: document.getElementById('notes').value,
+            deliveryDate: deliveryDateValue,
+            processType: processType,
+            timestamp: new Date().toLocaleString('ar-EG')
+        };
+        
+        const btn = document.getElementById('actionBtn');
+        const originalText = btn.textContent;
+        btn.textContent = '⏳ جاري...';
+        btn.disabled = true;
+        
+        try {
+            await fetch("https://script.google.com/macros/s/AKfycbzF7wkHccvRuqy3QOL_VBRcmAxxAPtnYQR6kBwk-3wXvUXSQPUy7B1BUUfL2clqqaDyTQ/exec", {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            alert(msg);
+            document.getElementById('orderForm').reset();
+            // إعادة تعبئة قائمة الولايات
+            states.forEach(s => { let o = document.createElement('option'); o.value = s; o.textContent = s; stateSelect.appendChild(o); });
+        } catch(e) {
+            alert('❌ حدث خطأ. الرجاء المحاولة مرة أخرى.');
+        } finally {
+            btn.textContent = originalText;
+            btn.disabled = false;
+        }
+    }
+
+    // وظائف التبديل بين الفيديو والصور
+    function showVideo() {
+        document.querySelector('.video-container').style.display = 'block';
+        document.getElementById('imageGallery').style.display = 'none';
+        document.querySelectorAll('.media-tab').forEach(t => t.classList.remove('active'));
+        event.target.classList.add('active');
+    }
+    
+    function showImageGallery() {
+        document.querySelector('.video-container').style.display = 'none';
+        document.getElementById('imageGallery').style.display = 'block';
+        document.querySelectorAll('.media-tab').forEach(t => t.classList.remove('active'));
+        event.target.classList.add('active');
+    }
+
+    // تشغيل عند تحميل الصفحة
+    document.addEventListener('DOMContentLoaded', () => {
+        updateStockDisplay();
+        createButton();
+        document.querySelector('.video-container').style.display = 'block';
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alaa Collection | ملابس تقليدية نسائية</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .action-buttons { display: flex; gap: 10px; margin-top: 12px; }
+        .buy-btn { flex: 1; background: #28a745; color: white; border: none; padding: 8px; border-radius: 25px; cursor: pointer; font-size: 0.85rem; font-weight: bold; }
+        .buy-btn:hover { background: #218838; }
+        .reserve-btn { flex: 1; background: #ffc107; color: #333; border: none; padding: 8px; border-radius: 25px; cursor: pointer; font-size: 0.85rem; font-weight: bold; }
+        .reserve-btn:hover { background: #e0a800; }
+        .stock-info { font-size: 0.85rem; margin: 8px 0; font-weight: bold; }
+        .in-stock { color: #28a745; }
+        .out-stock { color: #dc3545; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>✨ Alaa Collection ✨</h1>
+    <p>أزياء تقليدية نسائية أصيلة</p>
+</header>
+
+<nav>
+    <nav>
+    <a href="index.html">الرئيسية</a>
+    <a href="contact.html">اتصل بنا</a>
+</nav>
+</nav>
+
+<div class="hero">
+    <div>
+        <h2>جمال التراث في أبهى حلة</h2>
+        <p>تشكيلة فريدة من الملابس التقليدية للمرأة العربية</p>
+    </div>
+</div>
+
+<section class="products">
+    <div class="title-container">
+        <h2 class="section-title">🌟 تشكيلتنا 🌟</h2>
+    </div>
+    <div class="products-grid" id="productsGrid"></div>
+</section>
+
+<footer>
+    <p>© 2025 Alaa Collection - جميع الحقوق محفوظة</p>
+    <p>للطلبات والاستفسار: <a href="contact.html" style="color:#ffd966;">اتصل بنا</a></p>
+</footer>
+
+<script src="products-data.js"></script>
+<script>
+    // تحميل المخزون المحفوظ
+    function loadSavedStock() {
+        for (let i = 1; i <= 10; i++) {
+            const saved = localStorage.getItem(`stock_${i}`);
+            if (saved !== null) {
+                const product = productsData[i];
+                if (product) product.defaultStock = parseInt(saved);
+            }
+        }
+    }
+
+    // الانتقال إلى صفحة المنتج
+    function goToProduct(productId, action) {
+        window.location.href = `product.html?id=${productId}&action=${action}`;
+    }
+
+    // عرض المنتجات
+    function displayProducts() {
+        const grid = document.getElementById('productsGrid');
+        grid.innerHTML = '';
+        
+        const products = getProductsList();
+        
+        products.forEach(product => {
+            const hasStock = product.stock > 0;
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.innerHTML = `
+                <img src="${product.image}" alt="${product.name}" class="product-img">
+                <div class="product-info">
+                    <h3 class="product-title">${product.name}</h3>
+                    <p class="product-price">${product.price} دج</p>
+                    <div class="stock-info ${hasStock ? 'in-stock' : 'out-stock'}">
+                        ${hasStock ? `📦 متبقي: ${product.stock}` : '❌ غير متوفر حالياً'}
+                    </div>
+                    <div class="action-buttons">
+                        ${hasStock ? `<button class="buy-btn" onclick="event.stopPropagation(); goToProduct(${product.id}, 'buy')">💰 شراء</button>` : ''}
+                        <button class="reserve-btn" onclick="event.stopPropagation(); goToProduct(${product.id}, 'reserve')">📅 حجز</button>
+                    </div>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    loadSavedStock();
+    displayProducts();
+</script>
+
+</body>
+</html>

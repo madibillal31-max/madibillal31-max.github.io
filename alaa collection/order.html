@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إتمام الطلب | Alaa Collection</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>✨ Alaa Collection ✨</h1>
+    <p>أكمل بياناتك لإتمام الطلب</p>
+</header>
+
+<nav>
+    <a href="index.html">الرئيسية</a>
+    <a href="#">المجموعات</a>
+    <a href="#">عن العلامة</a>
+    <a href="#">اتصل بنا</a>
+</nav>
+
+<div class="order-container">
+    <h2 class="section-title">📋 نموذج الطلب</h2>
+    
+    <form id="orderForm" class="order-form">
+        <h3>المعلومات الشخصية</h3>
+        
+        <div class="form-group">
+            <label>الاسم *</label>
+            <input type="text" id="firstName" required>
+        </div>
+
+        <div class="form-group">
+            <label>اللقب *</label>
+            <input type="text" id="lastName" required>
+        </div>
+
+        <div class="form-group">
+            <label>رقم الهاتف *</label>
+            <input type="tel" id="phone" required>
+        </div>
+
+        <div class="form-group">
+            <label>الولاية *</label>
+            <input type="text" id="state" required>
+        </div>
+
+        <div class="form-group">
+            <label>البلدية *</label>
+            <input type="text" id="city" required>
+        </div>
+
+        <div class="form-group">
+            <label>العنوان الكامل *</label>
+            <textarea id="address" rows="3" required></textarea>
+        </div>
+
+        <h3>📏 المقاسات (من الكتف إلى الحذاء)</h3>
+
+        <div class="form-group">
+            <label>السم (طول الفستان/القفطان) *</label>
+            <input type="number" id="length" placeholder="سم" required>
+        </div>
+
+        <div class="form-group">
+            <label>محيط الصدر *</label>
+            <input type="number" id="chest" placeholder="سم" required>
+        </div>
+
+        <div class="form-group">
+            <label>محيط الخصر *</label>
+            <input type="number" id="waist" placeholder="سم" required>
+        </div>
+
+        <div class="form-group">
+            <label>محيط الورك *</label>
+            <input type="number" id="hip" placeholder="سم" required>
+        </div>
+
+        <div class="form-group">
+            <label>عرض الكتفين *</label>
+            <input type="number" id="shoulderWidth" placeholder="سم" required>
+        </div>
+
+        <div class="form-group">
+            <label>محيط الذراع *</label>
+            <input type="number" id="armCircumference" placeholder="سم" required>
+        </div>
+
+        <div class="form-group">
+            <label>ملاحظات إضافية</label>
+            <textarea id="notes" rows="3" placeholder="أي تفاصيل إضافية تود إضافتها..."></textarea>
+        </div>
+
+        <button type="submit" class="submit-order-btn">📩 إرسال الطلب</button>
+    </form>
+</div>
+
+<footer>
+    <p>© 2025 Alaa Collection - جميع الحقوق محفوظة</p>
+</footer>
+
+<script>
+    // استلام بيانات السلة من localStorage
+    const cart = JSON.parse(localStorage.getItem('orderCart') || '[]');
+
+    document.getElementById('orderForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        // جمع البيانات
+        const orderData = {
+            customer: {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                phone: document.getElementById('phone').value,
+                state: document.getElementById('state').value,
+                city: document.getElementById('city').value,
+                address: document.getElementById('address').value
+            },
+            measurements: {
+                length: document.getElementById('length').value,
+                chest: document.getElementById('chest').value,
+                waist: document.getElementById('waist').value,
+                hip: document.getElementById('hip').value,
+                shoulderWidth: document.getElementById('shoulderWidth').value,
+                armCircumference: document.getElementById('armCircumference').value
+            },
+            notes: document.getElementById('notes').value,
+            cart: cart,
+            total: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0)
+        };
+
+        // تحضير رسالة واتساب
+        let message = `🛍️ *طلب جديد من Alaa Collection* 🛍️\n\n`;
+        message += `*👤 معلومات الزبون:*\n`;
+        message += `الاسم الكامل: ${orderData.customer.firstName} ${orderData.customer.lastName}\n`;
+        message += `رقم الهاتف: ${orderData.customer.phone}\n`;
+        message += `الولاية: ${orderData.customer.state}\n`;
+        message += `البلدية: ${orderData.customer.city}\n`;
+        message += `العنوان: ${orderData.customer.address}\n\n`;
+        
+        message += `*📏 المقاسات (من الكتف إلى الحذاء):*\n`;
+        message += `السم: ${orderData.measurements.length} سم\n`;
+        message += `الصدر: ${orderData.measurements.chest} سم\n`;
+        message += `الخصر: ${orderData.measurements.waist} سم\n`;
+        message += `الورك: ${orderData.measurements.hip} سم\n`;
+        message += `عرض الكتفين: ${orderData.measurements.shoulderWidth} سم\n`;
+        message += `محيط الذراع: ${orderData.measurements.armCircumference} سم\n\n`;
+        
+        message += `*🛒 المنتجات المطلوبة:*\n`;
+        orderData.cart.forEach(item => {
+            message += `- ${item.name} × ${item.quantity} = ${item.price * item.quantity} دج\n`;
+        });
+        message += `\n*💰 المجموع الكلي: ${orderData.total} دج*\n\n`;
+        
+        if (orderData.notes) {
+            message += `*📝 ملاحظات:*\n${orderData.notes}\n\n`;
+        }
+        
+        message += `_تم إرسال الطلب من موقع Alaa Collection_`;
+
+        // إرسال إلى واتساب
+        window.open(`https://wa.me/213123456789?text=${encodeURIComponent(message)}`, '_blank');
+        
+        // تنظيف localStorage
+        localStorage.removeItem('orderCart');
+        
+        alert('✓ تم إرسال طلبك بنجاح! سيتم التواصل معك قريباً.');
+        
+        // توجيه المستخدم للصفحة الرئيسية بعد 2 ثانية
+        setTimeout(() => {
+            window.location.href = 'index.html';
+        }, 2000);
+    });
+</script>
+
+<style>
+    .order-container {
+        max-width: 800px;
+        margin: 50px auto;
+        padding: 0 20px;
+    }
+    
+    .order-form {
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+    
+    .order-form h3 {
+        color: #8b3a3a;
+        margin: 20px 0 15px 0;
+        border-right: 4px solid #ff6b35;
+        padding-right: 10px;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+        color: #4a2c2c;
+    }
+    
+    .form-group input,
+    .form-group textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-family: inherit;
+    }
+    
+    .form-group input:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #ff6b35;
+        box-shadow: 0 0 5px rgba(255,107,53,0.3);
+    }
+    
+    .submit-order-btn {
+        background: #8b3a3a;
+        color: white;
+        border: none;
+        padding: 15px 30px;
+        border-radius: 50px;
+        font-size: 1.2rem;
+        cursor: pointer;
+        width: 100%;
+        transition: 0.3s;
+        margin-top: 20px;
+    }
+    
+    .submit-order-btn:hover {
+        background: #6b2e2e;
+        transform: scale(1.02);
+    }
+</style>
+
+</body>
+</html>
